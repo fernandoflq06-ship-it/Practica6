@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<!-- Habilitamos Thymeleaf otra vez para enlazar el formulario con el objeto Paciente -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <title>Protocare - Añadir Paciente</title>
+    <!-- Estos son los estilos visuales del formulario -->
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #eef3f7; color: #222; max-width: 550px; margin: 40px auto; padding: 0 20px; }
+        h1 { color: #004b87; }
+        fieldset { background: white; padding: 20px; border: 1px solid #cbd5e0; border-radius: 5px; }
+        legend { font-weight: bold; color: #004b87; }
+        p { margin: 12px 0; }
+        input[type="text"], input[type="number"] { width: 95%; padding: 6px; margin-top: 4px; }
+        a { color: #004b87; text-decoration: none; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <h1>Añadir Paciente</h1>
+    <!-- Enlaces de navegación rápida mediante th:href -->
+    <p><a th:href="@{/}">Inicio</a> | <a th:href="@{/listPaciente}">Volver al listado</a></p>
+
+    <!-- Formulario POST que envía los datos a /paciente asociándolos al objeto ${paciente} con th:object -->
+    <form th:action="@{/paciente}" th:object="${paciente}" method="post">
+        <fieldset>
+            <legend>Datos del Paciente (RF1)</legend>
+            <!-- Usamos th:field para vincular cada campo con su atributo de la clase Paciente -->
+            <p>País de Origen: <input type="text" th:field="*{paisOrigen}" required /></p>
+            <p>Ruta de Tránsito: <input type="text" th:field="*{rutaTransito}" required /></p>
+            <p>Tiempo de Estancia (meses): <input type="number" th:field="*{tiempoEstancia}" required /></p>
+            <p>Trabajo Actual: <input type="text" th:field="*{trabajoActual}" required /></p>
+            <p>Edad: <input type="number" th:field="*{edad}" required /></p>
+            <!-- Botones para enviar los datos al controlador o limpiar el formulario -->
+            <p>
+                <input type="submit" value="Guardar" />
+                <input type="reset" value="Limpiar" />
+            </p>
+        </fieldset>
+    </form>
+</body>
+</html>

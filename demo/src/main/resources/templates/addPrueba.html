@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<!-- Habilitamos Thymeleaf para enlazar el formulario con el objeto Prueba -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8" />
+    <title>Protocare - Añadir Prueba</title>
+    <!-- Estos son los estilos del formulario -->
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #eef3f7; color: #222; max-width: 700px; margin: 40px auto; padding: 0 20px; }
+        h1 { color: #004b87; }
+        fieldset { background: white; padding: 20px; border: 1px solid #cbd5e0; border-radius: 5px; }
+        legend { font-weight: bold; color: #004b87; }
+        label { display: inline-block; width: 160px; font-weight: bold; margin-bottom: 10px; }
+        input[type="text"], select { padding: 6px; width: 250px; border: 1px solid #a0aec0; border-radius: 3px; }
+        input[type="submit"] { padding: 8px 16px; background-color: #004b87; color: white; border: none; border-radius: 3px; cursor: pointer; margin-top: 10px; }
+        a { color: #004b87; text-decoration: none; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <h1>Añadir Nueva Prueba Médica</h1>
+    <!-- Enlaces de navegación rápida mediante th:href -->
+    <p><a th:href="@{/}">Volver al Inicio</a> | <a th:href="@{/listPrueba}">Ver Listado de Pruebas</a></p>
+
+    <!-- Formulario POST que envía los datos a /prueba asociándolos al objeto ${prueba} con th:object -->
+    <form th:action="@{/prueba}" th:object="${prueba}" method="post">
+        <fieldset>
+            <legend>Datos de la Prueba</legend>
+            <!-- Usamos th:field para vincular cada campo con su atributo de la clase Prueba -->
+            <p>
+                <label>Código:</label>
+                <input type="text" th:field="*{codigo}" placeholder="Ej: AN-01" required="required" />
+            </p>
+            <p>
+                <label>Nombre:</label>
+                <input type="text" th:field="*{nombre}" placeholder="Ej: Analítica Completa" required="required" />
+            </p>
+            <p>
+                <label>Descripción:</label>
+                <input type="text" th:field="*{descripcion}" required="required" />
+            </p>
+            <!-- Desplegable para asociar la prueba a un paciente existente mediante su ID (relación ManyToOne que habíamos implementyado) va aparecer tanto el ID como el país -->
+            <p>
+                <label>Paciente:</label>
+                <select name="pacienteId" required="required">
+                    <option value="">-- Selecciona un paciente --</option>
+                    <option th:each="pac : ${pacientes}"
+                            th:value="${pac.id}"
+                            th:text="'ID ' + ${pac.id} + ' - ' + ${pac.paisOrigen} + ' (' + ${pac.edad} + ' años)'">
+                    </option>
+                </select>
+            </p>
+            <!-- Casillas booleanas( checkbox) para marcar si la prueba implica riesgo agudo o requiere ayuno -->
+            <p>
+                <label>Riesgo Agudo:</label>
+                <input type="checkbox" th:field="*{esRiesgoAgudo}" /> Sí, es de riesgo agudo
+            </p>
+            <p>
+                <label>Requiere Ayuno:</label>
+                <input type="checkbox" th:field="*{requiereAyuno}" /> Sí, requiere ayuno
+            </p>
+            <!-- Botón para enviar los datos al controlador y guardar la prueba -->
+            <input type="submit" value="Guardar Prueba" />
+        </fieldset>
+    </form>
+</body>
+</html>

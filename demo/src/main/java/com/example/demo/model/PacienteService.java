@@ -21,7 +21,7 @@ public class PacienteService {
         return repositoryPaciente.getReferenceById(id);
     }
 
-    // Crea un paciente (RF1)
+    // Crea un paciente 
     public Paciente addPaciente(Paciente p) {
         return repositoryPaciente.saveAndFlush(p);
     }

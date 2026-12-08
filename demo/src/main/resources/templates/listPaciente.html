@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<!-- Habilitamos Thymeleaf para recorrer la lista de pacientes y crear rutas -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8" />
+    <title>Protocare - Listado de Pacientes</title>
+    <!-- Estos son los estilos de la página y la tabla -->
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #eef3f7; color: #222; max-width: 920px; margin: 40px auto; padding: 0 20px; }
+        h1 { color: #004b87; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; background: white; }
+        th, td { padding: 8px 10px; border: 1px solid #cbd5e0; text-align: left; }
+        th { background-color: #e2ecf5; color: #003366; }
+        a { color: #004b87; text-decoration: none; font-weight: bold; }
+        .btn-editar { display: inline-block; padding: 5px 10px; background-color: #004b87; color: white; border-radius: 3px; font-weight: normal; font-size: 13.3px; }
+        input[type="submit"] { padding: 5px 10px; background-color: #004b87; color: white; border: none; border-radius: 3px; cursor: pointer; }
+        .btn-borrar { background-color: #c53030; }
+    </style>
+</head>
+<body>
+    <h1>Listado de Pacientes (RF1)</h1>
+    <!-- Enlaces de navegación rápida mediante th:href -->
+    <p><a th:href="@{/}">Volver al Inicio</a> | <a th:href="@{/addPaciente}">+ Añadir Paciente</a></p>
+
+    <!-- Tabla que muestra todos los pacientes registrados en la base de datos -->
+    <table border="1">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>País de Origen</th>
+                <th>Ruta de Tránsito</th>
+                <th>Estancia (meses)</th>
+                <th>Trabajo Actual</th>
+                <th>Edad</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- Iteramos con th:each sobre la lista ${pacientes} para pintar una fila por cada registro -->
+            <tr th:each="p : ${pacientes}">
+                <td th:text="${p.id}"></td>
+                <td th:text="${p.paisOrigen}"></td>
+                <td th:text="${p.rutaTransito}"></td>
+                <td th:text="${p.tiempoEstancia}"></td>
+                <td th:text="${p.trabajoActual}"></td>
+                <td th:text="${p.edad}"></td>
+                <!-- Acciones: enlace th:href para abrir la vista de edición y formulario POST para eliminar por ID -->
+                <td>
+                    <a class="btn-editar" th:href="@{/editPaciente/{id}(id=${p.id})}">Editar</a>
+
+                    <form th:action="@{/paciente/delete/{id}(id=${p.id})}" method="post" style="display:inline;">
+                        <input type="submit" class="btn-borrar" value="Borrar" />
+                    </form>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</body>
+</html>

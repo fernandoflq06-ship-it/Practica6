@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<!-- Habilitamos Thymeleaf para precargar y actualizar los datos del paciente -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8" />
+    <title>Protocare - Editar Paciente</title>
+    <!-- Estos son los estilos del formulario -->
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #eef3f7; color: #222; max-width: 700px; margin: 40px auto; padding: 0 20px; }
+        h1 { color: #004b87; }
+        fieldset { background: white; padding: 20px; border: 1px solid #cbd5e0; border-radius: 5px; }
+        legend { font-weight: bold; color: #004b87; }
+        label { display: inline-block; width: 160px; font-weight: bold; margin-bottom: 10px; }
+        input[type="text"], input[type="number"] { padding: 6px; width: 250px; border: 1px solid #a0aec0; border-radius: 3px; }
+        input[type="submit"] { padding: 8px 16px; background-color: #004b87; color: white; border: none; border-radius: 3px; cursor: pointer; margin-top: 10px; }
+        a { color: #004b87; text-decoration: none; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <h1>Modificar Datos del Paciente</h1>
+    <!-- Enlace de navegación para volver al listado mediante th:href -->
+    <p><a th:href="@{/listPaciente}">Volver al Listado de Pacientes</a></p>
+
+    <!-- Formulario POST que envía los datos modificados a /paciente/update asociados al objeto ${paciente} -->
+    <form th:action="@{/paciente/update}" th:object="${paciente}" method="post">
+        <fieldset>
+            <legend>Editar Paciente</legend>
+            <!-- Enviamos el ID oculto para actualizar este paciente en concreto -->
+            <input type="hidden" th:field="*{id}" />
+            <!-- Campos precargados con los datos actuales del paciente mediante th:field -->
+            <p>
+                <label>País de Origen:</label>
+                <input type="text" th:field="*{paisOrigen}" required="required" />
+            </p>
+            <p>
+                <label>Ruta de Tránsito:</label>
+                <input type="text" th:field="*{rutaTransito}" required="required" />
+            </p>
+            <p>
+                <label>Estancia (meses):</label>
+                <input type="number" th:field="*{tiempoEstancia}" required="required" />
+            </p>
+            <p>
+                <label>Trabajo Actual:</label>
+                <input type="text" th:field="*{trabajoActual}" required="required" />
+            </p>
+            <p>
+                <label>Edad:</label>
+                <input type="number" th:field="*{edad}" required="required" />
+            </p>
+            <!-- Botón para enviar el formulario y guardar los cambios -->
+            <input type="submit" value="Guardar Cambios" />
+        </fieldset>
+    </form>
+</body>
+</html>

@@ -7,14 +7,20 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.example.demo.model.Paciente;
+import com.example.demo.model.PacienteService;
 import com.example.demo.model.Prueba;
 import com.example.demo.model.PruebaService;
+
+import jakarta.servlet.http.HttpServletResponse;
 
 @RestController
 public class PruebaController {
@@ -22,7 +28,10 @@ public class PruebaController {
     @Autowired
     private PruebaService pruebaService;
 
-    // Devuelve todas las pruebas propuestas (RF2, RF9, RF10)
+    @Autowired
+    private PacienteService pacienteService;
+
+    // Devuelve todas las pruebas propuestas
     @GetMapping("/pruebas")
     public List<Prueba> getPruebas() {
         return pruebaService.getAllPruebas();
@@ -34,7 +43,7 @@ public class PruebaController {
         return pruebaService.getPrueba(id);
     }
 
-    // Añade una prueba propuesta en formato JSON
+    // Añade una prueba propuesta en formato JSON (Para Postman)
     @PostMapping(value = "/prueba", consumes = {MediaType.APPLICATION_JSON_VALUE})
     public ResponseEntity<?> savePrueba(@RequestBody Prueba prueba) {
         try {
@@ -45,18 +54,48 @@ public class PruebaController {
         }
     }
 
-    // Añade una prueba propuesta en formato HTML Form
+    // Añade una prueba propuesta desde el formulario HTML y redirige al listado
     @PostMapping(value = "/prueba", consumes = {MediaType.APPLICATION_FORM_URLENCODED_VALUE})
-    public ResponseEntity<?> saveHTML(Prueba prueba) {
-        try {
-            pruebaService.addPrueba(prueba);
-            return ResponseEntity.ok().body("Una nueva prueba se ha añadido al protocolo");
-        } catch (Exception e) {
-            return ResponseEntity.internalServerError().body("La prueba ya existe o ha ocurrido un error");
-        }
+    public void saveHTML(@ModelAttribute("prueba") Prueba prueba,
+                         @RequestParam("pacienteId") Long pacienteId,
+                         HttpServletResponse response) throws Exception {
+        Paciente pac = pacienteService.getPaciente(pacienteId);
+        prueba.setPaciente(pac);
+        prueba.setValidada(false);
+        pruebaService.addPrueba(prueba);
+        response.sendRedirect("/listPrueba");
     }
 
-    // Modifica o valida una prueba propuesta 
+    // Modifica una prueba desde el formulario desplegable de listPrueba.html
+    @PostMapping(value = "/prueba/update", consumes = {MediaType.APPLICATION_FORM_URLENCODED_VALUE})
+    public void updatePruebaForm(@ModelAttribute("prueba") Prueba prueba,
+                                 @RequestParam("pacienteId") Long pacienteId,
+                                 HttpServletResponse response) throws Exception {
+        Paciente pac = pacienteService.getPaciente(pacienteId);
+        prueba.setPaciente(pac);
+        pruebaService.updatePrueba(prueba);
+        response.sendRedirect("/listPrueba");
+    }
+
+    // Valida una prueba desde el botón de listPrueba.html
+    @PostMapping("/prueba/validar/{id}")
+    public void validarPruebaForm(@PathVariable("id") Long id, HttpServletResponse response) throws Exception {
+        Prueba p = pruebaService.getPrueba(id);
+        if (p != null) {
+            p.setValidada(true);
+            pruebaService.updatePrueba(p);
+        }
+        response.sendRedirect("/listPrueba");
+    }
+
+    // borra una prueba desde el botón de listPrueba.html
+    @PostMapping("/prueba/delete/{id}")
+    public void deletePruebaForm(@PathVariable("id") Long id, HttpServletResponse response) throws Exception {
+        pruebaService.removePruebaID(id);
+        response.sendRedirect("/listPrueba");
+    }
+
+    // Modifica o valida una prueba propuesta (Postman)
     @PutMapping("/prueba")
     public ResponseEntity<?> updatePrueba(@RequestBody Prueba prueba) {
         try {
@@ -67,7 +106,7 @@ public class PruebaController {
         }
     }
 
-    // Descarta una prueba pasando el objeto Prueba 
+    // Descarta una prueba pasando el objeto Prueba (Postman)
     @DeleteMapping("/prueba")
     public ResponseEntity<?> deletePrueba(@RequestBody Prueba prueba) {
         try {
@@ -78,7 +117,7 @@ public class PruebaController {
         }
     }
 
-    // Descarta una prueba por ID 
+    // Descarta una prueba por ID (Postman)
     @DeleteMapping("/prueba/{id}")
     public ResponseEntity<?> deletePrueba(@PathVariable("id") Long id) {
         try {

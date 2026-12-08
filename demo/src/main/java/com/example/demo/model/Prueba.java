@@ -13,20 +13,20 @@ import jakarta.persistence.ManyToOne;
 @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
 public class Prueba {
 
-    // Clave primaria autogenerada
+    // Clave primaria, usamos Identity para que se genere automáticamente un valor único para cada prueba
     @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
-    private long id;
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
 
-    public long getId() {
+    public Long getId() {
         return id;
     }
 
-    public void setId(long id) {
+    public void setId(Long id) {
         this.id = id;
     }
 
-    // unique = true impide que se guarden dos pruebas con el mismo código en la BD
+    // unique = true impide que se guarden dos pruebas con el mismo código en la BD, esto lo hace también Cristián en sus proyecto de cuentas
     @Column(unique = true)
     private String codigo;
 
@@ -60,7 +60,7 @@ public class Prueba {
         this.descripcion = descripcion;
     }
 
-    // Booleanos para los requisitos RF9 y RF10, decir se requiere ayuno o si es de riesgo agudo
+    // Booleanos para los requisitos RF9 y RF10, decir si requiere ayuno o si es de riesgo agudo
     @Column(name = "es_riesgo_agudo")
     private boolean esRiesgoAgudo;
 
@@ -83,7 +83,7 @@ public class Prueba {
         this.requiereAyuno = requiereAyuno;
     }
 
-    //Atributos que nos dicen si la prueba ha sido validada por el médico
+    // Atributos que nos dicen si la prueba ha sido validada por el médico
     @Column(name = "validada")
     private boolean validada;
 
@@ -95,9 +95,7 @@ public class Prueba {
         this.validada = validada;
     }
 
-    // Relación N:1 (Muchas pruebas pueden pertenecer a un mismo paciente)
-    //Hemos decidido implementarlo en la clase prueba ya que el many to one es más fácil de implementar
-    // que el one to many, ya que este último requiere una lista de pruebas en la clase paciente y un método para añadir pruebas a esa lista
+    // Relación N:1 (Muchas pruebas pueden pertenecer a un mismo paciente), usamos @ManyToOne para indicar la relación y que JPA genere la columna correspondiente en la tabla de pruebasS
     @ManyToOne
     private Paciente paciente;
 

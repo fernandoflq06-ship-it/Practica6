@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<!-- Habilitamos Thymeleaf para recorrer las pruebas y aplicar estilos condicionales con th:if -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8" />
+    <title>Protocare - Listado de Pruebas</title>
+    <!-- Estilos de la página, la tabla y los distintos colores según el estado (rojo para alertas de riesgo agudo y ayuno y verde para pruebas validadas) -->
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #eef3f7; color: #222; max-width: 1050px; margin: 40px auto; padding: 0 20px; }
+        h1 { color: #004b87; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; background: white; }
+        th, td { padding: 8px 10px; border: 1px solid #cbd5e0; text-align: left; }
+        th { background-color: #e2ecf5; color: #003366; }
+        a { color: #004b87; text-decoration: none; font-weight: bold; }
+        .btn-editar { display: inline-block; padding: 5px 10px; background-color: #004b87; color: white; border-radius: 3px; font-weight: normal; font-size: 13.3px; }
+        input[type="submit"] { padding: 5px 10px; background-color: #004b87; color: white; border: none; border-radius: 3px; cursor: pointer; }
+        .btn-validar { background-color: #2f855a; }
+        .btn-borrar { background-color: #c53030; }
+        .alerta-roja { color: red; font-weight: bold; }
+        .validada-ok { color: #2f855a; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <h1>Listado y Validación de Pruebas</h1>
+    <!-- Enlaces de navegación rápida mediante th:href -->
+    <p><a th:href="@{/}">Volver al Inicio</a> | <a th:href="@{/addPrueba}">+ Añadir Prueba</a></p>
+
+    <!-- Tabla que muestra todas las pruebas médicas registradas en la base de datos -->
+    <table border="1">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Código</th>
+                <th>Nombre</th>
+                <th>Descripción</th>
+                <th>Paciente</th>
+                <th>Riesgo Agudo</th>
+                <th>Requiere Ayuno</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- Iteramos con th:each sobre la lista ${pruebas} para pintar una fila por cada registro -->
+            <tr th:each="p : ${pruebas}">
+                <td th:text="${p.id}"></td>
+                <td th:text="${p.codigo}"></td>
+                <td th:text="${p.nombre}"></td>
+                <td th:text="${p.descripcion}"></td>
+                <td th:text="${p.paciente != null ? 'ID ' + p.paciente.id + ' (' + p.paciente.paisOrigen + ')' : 'Sin asignar'}"></td>
+
+                <!-- Uso del condicional th:if (siguiendo el ejemplo de Cristian) para cambiar el color del texto: rojo si hay alerta de riesgo agudo y normal si no la hay -->
+                <td>
+                    <span th:if="${p.esRiesgoAgudo}" class="alerta-roja">Sí</span>
+                    <span th:if="${!p.esRiesgoAgudo}">No</span>
+                </td>
+
+                <!-- Uso del condicional th:if (siguiendo el ejemplo de Cristian) para mostrar el texto en rojo si requiere ayuno o en color normal en caso contrario -->
+                <td>
+                    <span th:if="${p.requiereAyuno}" class="alerta-roja">Sí</span>
+                    <span th:if="${!p.requiereAyuno}">No</span>
+                </td>
+
+                <!-- Uso del condicional th:if para distinguir por color si la prueba ya está validada (verde) o sigue pendiente -->
+                <td>
+                    <span th:if="${p.validada}" class="validada-ok">Validada</span>
+                    <span th:if="${!p.validada}">Pendiente</span>
+                </td>
+
+                <!-- Acciones: enlace th:href para editar y formularios POST para validar (solo visible si no está validada gracias a th:if) o borrar -->
+                <td>
+                    <a class="btn-editar" th:href="@{/editPrueba/{id}(id=${p.id})}">Modificar</a>
+
+                    <form th:if="${!p.validada}" th:action="@{/prueba/validar/{id}(id=${p.id})}" method="post" style="display:inline;">
+                        <input type="submit" class="btn-validar" value="Validar" />
+                    </form>
+
+                    <form th:action="@{/prueba/delete/{id}(id=${p.id})}" method="post" style="display:inline;">
+                        <input type="submit" class="btn-borrar" value="Borrar" />
+                    </form>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</body>
+</html>

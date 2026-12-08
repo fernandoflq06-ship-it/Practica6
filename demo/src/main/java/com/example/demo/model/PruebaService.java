@@ -31,7 +31,7 @@ public class PruebaService {
         return repositoryPrueba.saveAndFlush(p);
     }
 
-    // Actualiza o valida una prueba (RF2: modificar o validar propuesta)
+    // Actualiza o valida una prueba 
     public void updatePrueba(Prueba p) {
         Prueba prueba = repositoryPrueba.getReferenceById(p.getId());
         prueba.setCodigo(p.getCodigo());

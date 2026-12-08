@@ -1,5 +1,6 @@
 package com.example.demo.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 import jakarta.persistence.Column;
@@ -7,24 +8,32 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
+import java.util.List;
+
+import jakarta.persistence.CascadeType;
+
 
 // Esta clase ha sido creada siguiendo el modelo que tiene el profesor de clase cuenta en la parte de construcción de software
 @Entity
 @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"}) // para ignorar el serializador al devolver un objeto paciente
 public class Paciente {
 
-    // Clave primaria autogenerada
-    // @Id marca la clave primaria y @GeneratedValue hace que H2 genere el número automáticamente
+    
+    // @Id marca la clave primaria y uso IDENTITY para que la base de datos genere el valor automáticamente, no uso GENERATED VALUE para que esten en orden
     @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
-    private long id;
+@   GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
     // Se usa 'long' en vez de 'int' por recomendación de JPA/Spring para evitar quedarse sin rango de IDs, Cristián hace lo mismo con el ID de cuenta
 
-    public long getId() {
+    @OneToMany(mappedBy = "paciente", cascade = CascadeType.REMOVE, orphanRemoval = true)
+    @JsonIgnore
+    private List<Prueba> pruebas;
+    public Long getId() {
         return id;
     }
 
-    public void setId(long id) {
+    public void setId(Long id) {
         this.id = id;
     }
 

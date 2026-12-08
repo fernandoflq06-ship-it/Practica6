@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<!-- Habilitamos Thymeleaf para cargar y modificar los datos de la prueba -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8" />
+    <title>Protocare - Modificar Prueba</title>
+    <!-- Estos son los estilos del formulario -->
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #eef3f7; color: #222; max-width: 700px; margin: 40px auto; padding: 0 20px; }
+        h1 { color: #004b87; }
+        fieldset { background: white; padding: 20px; border: 1px solid #cbd5e0; border-radius: 5px; }
+        legend { font-weight: bold; color: #004b87; }
+        label { display: inline-block; width: 160px; font-weight: bold; margin-bottom: 10px; }
+        input[type="text"], select { padding: 6px; width: 250px; border: 1px solid #a0aec0; border-radius: 3px; }
+        input[type="submit"] { padding: 8px 16px; background-color: #004b87; color: white; border: none; border-radius: 3px; cursor: pointer; margin-top: 10px; }
+        a { color: #004b87; text-decoration: none; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <h1>Modificar Prueba Médica</h1>
+    <!-- Enlace para volver al listado de pruebas -->
+    <p><a th:href="@{/listPrueba}">Volver al Listado de Pruebas</a></p>
+
+    <!-- Formulario para enviar los datos modificados y actualizar la prueba -->
+    <form th:action="@{/prueba/update}" th:object="${prueba}" method="post">
+        <fieldset>
+            <legend>Editar Datos de la Prueba</legend>
+            <!-- Guardamos el ID de forma oculta para saber qué prueba estamos modificando -->
+            <input type="hidden" th:field="*{id}" />
+            <!-- Campos rellenados automáticamente con los datos actuales de la prueba -->
+            <p>
+                <label>Código:</label>
+                <input type="text" th:field="*{codigo}" required="required" />
+            </p>
+            <p>
+                <label>Nombre:</label>
+                <input type="text" th:field="*{nombre}" required="required" />
+            </p>
+            <p>
+                <label>Descripción:</label>
+                <input type="text" th:field="*{descripcion}" required="required" />
+            </p>
+            <!-- Desplegable donde aparece seleccionado por defecto el paciente asignado a esta prueba -->
+            <p>
+                <label>Paciente:</label>
+                <select name="pacienteId" required="required">
+                    <option th:each="pac : ${pacientes}"
+                            th:value="${pac.id}"
+                            th:selected="${prueba.paciente != null and pac.id == prueba.paciente.id}"
+                            th:text="'ID ' + ${pac.id} + ' - ' + ${pac.paisOrigen} + ' (' + ${pac.edad} + ' años)'">
+                    </option>
+                </select>
+            </p>
+            <!-- Casillas para modificar si tiene riesgo agudo, requiere ayuno o ya está validada -->
+            <p>
+                <label>Riesgo Agudo:</label>
+                <input type="checkbox" th:field="*{esRiesgoAgudo}" /> Sí, es de riesgo agudo
+            </p>
+            <p>
+                <label>Requiere Ayuno:</label>
+                <input type="checkbox" th:field="*{requiereAyuno}" /> Sí, requiere ayuno
+            </p>
+            <p>
+                <label>Validada:</label>
+                <input type="checkbox" th:field="*{validada}" /> Prueba validada por el médico
+            </p>
+            <!-- Botón para guardar los cambios -->
+            <input type="submit" value="Guardar Cambios" />
+        </fieldset>
+    </form>
+</body>
+</html>
